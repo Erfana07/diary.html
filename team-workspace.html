@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Workspace — Erfana & Carolina</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface2: #f2f0ec;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a1a;
+    --text2: #6b6b6b;
+    --text3: #9e9e9e;
+    --radius: 10px;
+    --radius-lg: 14px;
+    /* Erfana colors */
+    --erfana-bg: #E6F1FB;
+    --erfana-border: #378ADD;
+    --erfana-text: #0C447C;
+    --erfana-dot: #378ADD;
+    /* Carolina colors */
+    --carolina-bg: #FBEAF0;
+    --carolina-border: #D4537E;
+    --carolina-text: #72243E;
+    --carolina-dot: #D4537E;
+    /* Shared */
+    --shared-bg: #FAEEDA;
+    --shared-border: #BA7517;
+    --shared-text: #633806;
+    --shared-dot: #EF9F27;
+    /* Priority */
+    --p-high: #E24B4A;
+    --p-med: #EF9F27;
+    --p-low: #639922;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  
+  /* Layout */
+  .app { max-width: 1280px; margin: 0 auto; padding: 24px 20px; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-avatars { display: flex; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; border: 2px solid var(--surface); }
+  .avatar-e { background: var(--erfana-bg); color: var(--erfana-text); margin-right: -10px; }
+  .avatar-c { background: var(--carolina-bg); color: var(--carolina-text); }
+  .brand h1 { font-size: 20px; font-weight: 600; color: var(--text); }
+  .brand p { font-size: 13px; color: var(--text2); }
+  .header-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* Tabs */
+  .tabs { display: flex; background: var(--surface2); border-radius: 8px; padding: 3px; gap: 2px; }
+  .tab { padding: 6px 14px; font-size: 13px; font-weight: 500; border: none; background: transparent; border-radius: 6px; cursor: pointer; color: var(--text2); font-family: inherit; transition: all 0.15s; }
+  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* Buttons */
+  .btn { padding: 7px 14px; font-size: 13px; font-weight: 500; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; font-family: inherit; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .btn.primary:hover { opacity: 0.85; }
+  .btn.danger { color: #A32D2D; border-color: #F7C1C1; }
+  .btn.danger:hover { background: #FCEBEB; }
+  .btn.sm { padding: 4px 10px; font-size: 12px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+  .stat-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .stat-val { font-size: 24px; font-weight: 600; color: var(--text); }
+  .stat-val.red { color: #A32D2D; }
+
+  /* Controls */
+  .controls { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .controls select, .controls input[type=text] { padding: 6px 10px; font-size: 13px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; height: 34px; }
+  .controls input[type=text] { width: 180px; }
+
+  /* ─── BOARD ─── */
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+  .col { background: var(--surface2); border-radius: var(--radius-lg); padding: 12px; min-height: 340px; }
+  .col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .col-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); }
+  .col-count { font-size: 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1px 8px; color: var(--text2); }
+
+  /* Task card */
+  .card { background: var(--surface); border-radius: var(--radius); padding: 11px 13px; margin-bottom: 8px; cursor: pointer; border-left: 3px solid transparent; transition: box-shadow 0.15s; position: relative; }
+  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .card.erfana { border-left-color: var(--erfana-dot); }
+  .card.carolina { border-left-color: var(--carolina-dot); }
+  .card.shared { border-left-color: var(--shared-dot); }
+  .card-top { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .prio { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .prio.high { background: var(--p-high); }
+  .prio.med { background: var(--p-med); }
+  .prio.low { background: var(--p-low); }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .card-desc { font-size: 12px; color: var(--text2); line-height: 1.4; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-footer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .badge.erfana { background: var(--erfana-bg); color: var(--erfana-text); border: 1px solid rgba(55,138,221,0.25); }
+  .badge.carolina { background: var(--carolina-bg); color: var(--carolina-text); border: 1px solid rgba(212,83,126,0.25); }
+  .badge.shared { background: var(--shared-bg); color: var(--shared-text); border: 1px solid rgba(186,117,23,0.25); }
+  .due { font-size: 11px; color: var(--text3); }
+  .due.overdue { color: #A32D2D; font-weight: 500; }
+  .add-col-btn { width: 100%; padding: 7px; font-size: 12px; color: var(--text3); border: 1px dashed var(--border2); border-radius: 8px; background: transparent; cursor: pointer; font-family: inherit; margin-top: 4px; }
+  .add-col-btn:hover { background: var(--surface); color: var(--text2); }
+
+  /* ─── LIST ─── */
+  .list-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); border-bottom: 1px solid var(--border); background: var(--surface2); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); cursor: pointer; }
+  .row-bar { width: 4px; height: 24px; border-radius: 2px; }
+  .row-bar.erfana { background: var(--erfana-dot); }
+  .row-bar.carolina { background: var(--carolina-dot); }
+  .row-bar.shared { background: var(--shared-dot); }
+  .s-pill { font-size: 11px; padding: 3px 10px; border-radius: 10px; font-weight: 500; }
+  .s-todo { background: #F1EFE8; color: #444441; }
+  .s-inprogress { background: #E6F1FB; color: #0C447C; }
+  .s-review { background: #FAEEDA; color: #633806; }
+  .s-done { background: #EAF3DE; color: #27500A; }
+
+  /* ─── CALENDAR ─── */
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .cal-nav h2 { font-size: 17px; font-weight: 600; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 2px; }
+  .cal-day-name { text-align: center; font-size: 11px; font-weight: 600; color: var(--text2); padding: 6px 0; text-transform: uppercase; letter-spacing: 0.05em; }
+  .cal-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; min-height: 90px; padding: 6px; }
+  .cal-cell.other-month { background: var(--surface2); opacity: 0.5; }
+  .cal-cell.today { border-color: var(--text); }
+  .cal-date { font-size: 12px; font-weight: 500; margin-bottom: 4px; color: var(--text2); }
+  .cal-cell.today .cal-date { background: var(--text); color: var(--surface); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .cal-task { font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; font-weight: 500; }
+  .cal-task.erfana { background: var(--erfana-bg); color: var(--erfana-text); }
+  .cal-task.carolina { background: var(--carolina-bg); color: var(--carolina-text); }
+  .cal-task.shared { background: var(--shared-bg); color: var(--shared-text); }
+  .cal-more { font-size: 10px; color: var(--text3); padding: 2px 4px; }
+
+  /* ─── MODAL ─── */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+  .overlay.open { display: flex; }
+  .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 24px; width: min(500px, 100%); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-header h2 { font-size: 17px; font-weight: 600; }
+  .close-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--text2); }
+  .close-btn:hover { background: var(--surface2); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 8px 11px; font-size: 14px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface); color: var(--text); font-family: inherit; }
+  .field textarea { height: 76px; resize: vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #888; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .error { border-color: var(--p-high) !important; }
+
+  /* Person legend */
+  .legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  @media (max-width: 700px) {
+    .board { grid-template-columns: 1fr 1fr; }
+    .cal-grid { font-size: 10px; }
+    .cal-cell { min-height: 60px; }
+  }
+  @media (max-width: 480px) {
+    .board { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="brand">
+      <div class="brand-avatars">
+        <div class="avatar avatar-e">ER</div>
+        <div class="avatar avatar-c">CA</div>
+      </div>
+      <div>
+        <h1>Team Workspace</h1>
+        <p>Erfana &amp; Carolina</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--erfana-dot)"></div>Erfana</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--carolina-dot)"></div>Carolina</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--shared-dot)"></div>Shared</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('board',this)">Board</button>
+        <button class="tab" onclick="switchTab('list',this)">List</button>
+        <button class="tab" onclick="switchTab('calendar',this)">Calendar</button>
+      </div>
+      <button class="btn primary" onclick="openModal()">+ Add task</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <select id="fAssignee" onchange="render()">
+      <option value="">All people</option>
+      <option value="erfana">Erfana</option>
+      <option value="carolina">Carolina</option>
+      <option value="shared">Shared</option>
+    </select>
+    <select id="fPriority" onchange="render()">
+      <option value="">All priorities</option>
+      <option value="high">High priority</option>
+      <option value="med">Medium priority</option>
+      <option value="low">Low priority</option>
+    </select>
+    <input type="text" id="fSearch" placeholder="Search tasks..." oninput="render()">
+  </div>
+
+  <div id="viewBoard"></div>
+  <div id="viewList" style="display:none"></div>
+  <div id="viewCalendar" style="display:none"></div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New task</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>Task title *</label>
+      <input id="mTitle" type="text" placeholder="What needs to be done?">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="mDesc" placeholder="Details, notes, links..."></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Assigned to</label>
+        <select id="mAssignee">
+          <option value="erfana">Erfana</option>
+          <option value="carolina">Carolina</option>
+          <option value="shared">Both (Shared)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="mPriority">
+          <option value="high">High</option>
+          <option value="med">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Status</label>
+        <select id="mStatus">
+          <option value="todo">To do</option>
+          <option value="inprogress">In progress</option>
+          <option value="review">In review</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Due date</label>
+        <input id="mDue" type="date">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn danger" id="mDelete" onclick="deleteTask()" style="margin-right:auto;display:none">Delete task</button>
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveTask()">Save task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────
+const STORAGE_KEY = 'team_workspace_v1';
+let tasks = [];
+let nextId = 1;
+let editId = null;
+let currentTab = 'board';
+let calYear, calMonth;
+
+const today = new Date();
+calYear = today.getFullYear();
+calMonth = today.getMonth();
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      tasks = d.tasks || [];
+      nextId = d.nextId || (tasks.length + 1);
+      return;
+    }
+  } catch(e) {}
+  // Defaults
+  tasks = [
+    { id:1, title:'Q2 strategy presentation', desc:'Slides for board meeting', assignee:'carolina', priority:'high', status:'inprogress', due: offsetDate(3) },
+    { id:2, title:'Review vendor contracts', desc:'Legal review of pending agreements', assignee:'shared', priority:'high', status:'todo', due: offsetDate(7) },
+    { id:3, title:'Team onboarding plan', desc:'Prepare welcome pack for new hires', assignee:'erfana', priority:'med', status:'todo', due: offsetDate(10) },
+    { id:4, title:'Monthly report — April', desc:'Compile KPIs and send to stakeholders', assignee:'erfana', priority:'med', status:'inprogress', due: offsetDate(2) },
+    { id:5, title:'Investor call prep', desc:'Prepare talking points and financials', assignee:'carolina', priority:'high', status:'review', due: offsetDate(1) },
+    { id:6, title:'Hire senior developer', desc:'Post JD, shortlist CVs, schedule interviews', assignee:'shared', priority:'med', status:'todo', due: offsetDate(14) },
+    { id:7, title:'Update website copy', desc:'Refresh the About and Services pages', assignee:'erfana', priority:'low', status:'done', due: offsetDate(-2) },
+  ];
+  nextId = 8;
+  save();
+}
+
+function offsetDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0,10);
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ tasks, nextId })); } catch(e) {}
+}
+
+// ── HELPERS ─────────────────────────────────────────────
+const COLS = [
+  { key:'todo', label:'To do' },
+  { key:'inprogress', label:'In progress' },
+  { key:'review', label:'In review' },
+  { key:'done', label:'Done' },
+];
+
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+}
+
+function isOverdue(t) {
+  if (!t.due || t.status === 'done') return false;
+  return new Date(t.due + 'T00:00:00') < new Date(new Date().toDateString());
+}
+
+function sLabel(s) { return {todo:'To do',inprogress:'In progress',review:'In review',done:'Done'}[s]||s; }
+function sClass(s) { return {todo:'s-todo',inprogress:'s-inprogress',review:'s-review',done:'s-done'}[s]||'s-todo'; }
+function aLabel(a) { return {erfana:'Erfana',carolina:'Carolina',shared:'Shared'}[a]||a; }
+
+function getFiltered() {
+  const a = document.getElementById('fAssignee').value;
+  const p = document.getElementById('fPriority').value;
+  const q = (document.getElementById('fSearch').value||'').toLowerCase();
+  return tasks.filter(t =>
+    (!a || t.assignee === a) &&
+    (!p || t.priority === p) &&
+    (!q || t.title.toLowerCase().includes(q) || (t.desc||'').toLowerCase().includes(q))
+  );
+}
+
+// ── TABS ────────────────────────────────────────────────
+function switchTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('viewBoard').style.display = tab==='board' ? '' : 'none';
+  document.getElementById('viewList').style.display = tab==='list' ? '' : 'none';
+  document.getElementById('viewCalendar').style.display = tab==='calendar' ? '' : 'none';
+  render();
+}
+
+// ── STATS ───────────────────────────────────────────────
+function renderStats() {
+  const all = tasks;
+  const done = all.filter(t=>t.status==='done').length;
+  const inprog = all.filter(t=>t.status==='inprogress').length;
+  const overdue = all.filter(t=>isOverdue(t)).length;
+  const erfana = all.filter(t=>t.assignee==='erfana').length;
+  const carolina = all.filter(t=>t.assignee==='carolina').length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-label">Total tasks</div><div class="stat-val">${all.length}</div></div>
+    <div class="stat"><div class="stat-label">In progress</div><div class="stat-val">${inprog}</div></div>
+    <div class="stat"><div class="stat-label">Completed</div><div class="stat-val">${done}</div></div>
+    <div class="stat"><div class="stat-label" style="color:var(--erfana-text)">Erfana's tasks</div><div class="stat-val">${erfana}</div></div>
+    <div class="stat"><div class="stat-label" style="color:var(--carolina-text)">Carolina's tasks</div><div class="stat-val">${carolina}</div></div>
+    <div class="stat"><div class="stat-label">Overdue</div><div class="stat-val ${overdue>0?'red':''}">${overdue}</div></div>
+  `;
+}
+
+// ── BOARD ───────────────────────────────────────────────
+function renderBoard() {
+  const ft = getFiltered();
+  document.getElementById('viewBoard').innerHTML = `<div class="board">${
+    COLS.map(col => {
+      const colTasks = ft.filter(t => t.status === col.key);
+      return `<div class="col">
+        <div class="col-header">
+          <span class="col-title">${col.label}</span>
+          <span class="col-count">${colTasks.length}</span>
+        </div>
+        ${colTasks.map(t => `
+          <div class="card ${t.assignee}" onclick="openModal(${t.id})">
+            <div class="card-top">
+              <div class="prio ${t.priority}"></div>
+              <div class="card-title">${t.title}</div>
+            </div>
+            ${t.desc ? `<div class="card-desc">${t.desc}</div>` : ''}
+            <div class="card-footer">
+              <span class="badge ${t.assignee}">${aLabel(t.assignee)}</span>
+              ${t.due ? `<span class="due ${isOverdue(t)?'overdue':''}">${isOverdue(t)?'⚠ ':''}${fmtDate(t.due)}</span>` : ''}
+            </div>
+          </div>
+        `).join('')}
+        <button class="add-col-btn" onclick="openModal(null,'${col.key}')">+ Add task here</button>
+      </div>`;
+    }).join('')
+  }</div>`;
+}
+
+// ── LIST ────────────────────────────────────────────────
+function renderList() {
+  const ft = getFiltered();
+  document.getElementById('viewList').innerHTML = `
+    <div class="list-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:6px;padding-left:14px;padding-right:4px;"></th>
+          <th>Task</th><th>Person</th><th>Status</th><th>Priority</th><th>Due date</th>
+        </tr></thead>
+        <tbody>${ft.map(t => `
+          <tr onclick="openModal(${t.id})">
+            <td style="padding-right:4px;"><div class="row-bar ${t.assignee}"></div></td>
+            <td>
+              <div style="font-weight:500">${t.title}</div>
+              ${t.desc ? `<div style="font-size:12px;color:#6b6b6b;margin-top:2px">${t.desc.slice(0,70)}${t.desc.length>70?'…':''}</div>` : ''}
+            </td>
+            <td><span class="badge ${t.assignee}">${aLabel(t.assignee)}</span></td>
+            <td><span class="s-pill ${sClass(t.status)}">${sLabel(t.status)}</span></td>
+            <td style="font-size:12px;color:#6b6b6b;text-transform:capitalize">${t.priority}</td>
+            <td class="${isOverdue(t)?'due overdue':'due'}" style="font-size:12px">${isOverdue(t)?'⚠ ':''}${fmtDate(t.due)}</td>
+          </tr>
+        `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ── CALENDAR ────────────────────────────────────────────
+function renderCalendar() {
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  const todayStr = today.toISOString().slice(0,10);
+
+  let html = `
+    <div class="cal-nav">
+      <button class="btn" onclick="calNav(-1)">&#8592; Prev</button>
+      <h2>${monthNames[calMonth]} ${calYear}</h2>
+      <button class="btn" onclick="calNav(1)">Next &#8594;</button>
+    </div>
+    <div class="cal-grid">
+      ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-name">${d}</div>`).join('')}
+  `;
+
+  // Prev month days
+  const startOffset = firstDay;
+  for (let i = startOffset - 1; i >= 0; i--) {
+    html += `<div class="cal-cell other-month"><div class="cal-date">${daysInPrev - i}</div></div>`;
+  }
+
+  // Current month days
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    const dayTasks = tasks.filter(t => t.due === dateStr);
+    const shown = dayTasks.slice(0,3);
+    const extra = dayTasks.length - 3;
+
+    html += `<div class="cal-cell${isToday?' today':''}">
+      <div class="cal-date">${day}</div>
+      ${shown.map(t=>`<div class="cal-task ${t.assignee}" onclick="openModal(${t.id})" title="${t.title}">${t.title}</div>`).join('')}
+      ${extra > 0 ? `<div class="cal-more">+${extra} more</div>` : ''}
+    </div>`;
+  }
+
+  // Next month fill
+  const totalCells = startOffset + daysInMonth;
+  const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-cell other-month"><div class="cal-date">${i}</div></div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('viewCalendar').innerHTML = html;
+}
+
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+// ── RENDER ALL ──────────────────────────────────────────
+function render() {
+  renderStats();
+  if (currentTab === 'board') renderBoard();
+  else if (currentTab === 'list') renderList();
+  else if (currentTab === 'calendar') renderCalendar();
+}
+
+// ── MODAL ───────────────────────────────────────────────
+function openModal(id=null, defaultStatus='todo') {
+  editId = id;
+  const t = id ? tasks.find(x=>x.id===id) : null;
+  document.getElementById('modalTitle').textContent = t ? 'Edit task' : 'New task';
+  document.getElementById('mTitle').value = t?.title || '';
+  document.getElementById('mDesc').value = t?.desc || '';
+  document.getElementById('mAssignee').value = t?.assignee || 'erfana';
+  document.getElementById('mPriority').value = t?.priority || 'med';
+  document.getElementById('mStatus').value = t?.status || defaultStatus;
+  document.getElementById('mDue').value = t?.due || '';
+  document.getElementById('mDelete').style.display = t ? 'inline-flex' : 'none';
+  document.getElementById('mTitle').classList.remove('error');
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('mTitle').focus(), 60);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  editId = null;
+}
+
+function overlayClick(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function saveTask() {
+  const title = document.getElementById('mTitle').value.trim();
+  if (!title) {
+    document.getElementById('mTitle').classList.add('error');
+    document.getElementById('mTitle').focus();
+    return;
+  }
+  const data = {
+    title,
+    desc: document.getElementById('mDesc').value.trim(),
+    assignee: document.getElementById('mAssignee').value,
+    priority: document.getElementById('mPriority').value,
+    status: document.getElementById('mStatus').value,
+    due: document.getElementById('mDue').value,
+  };
+  if (editId) {
+    const idx = tasks.findIndex(t=>t.id===editId);
+    if (idx > -1) tasks[idx] = { ...tasks[idx], ...data };
+  } else {
+    tasks.push({ id: nextId++, ...data });
+  }
+  save();
+  closeModal();
+  render();
+}
+
+function deleteTask() {
+  if (!editId) return;
+  if (!confirm('Delete this task? This cannot be undone.')) return;
+  tasks = tasks.filter(t => t.id !== editId);
+  save();
+  closeModal();
+  render();
+}
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') saveTask();
+});
+
+// ── INIT ─────────────────────────────────────────────────
+loadData();
+render();
+</script>
+</body>
+</html>
